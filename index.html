@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071321">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Yeni Yılın Kutlu Olsun ✨</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="scene" aria-label="Karlı ormanda yılbaşı ağacı">
+    <img class="scene-image" src="assets/christmas-scene.png" alt="Karlarla kaplı, ışıkları yanan yılbaşı ağacı ve hediyeler">
+    <div class="vignette" aria-hidden="true"></div>
+    <canvas id="snow" aria-hidden="true"></canvas>
+
+    <section class="intro" id="intro" aria-label="2027'ye geçiş">
+      <p class="intro-kicker">Yeni bir yıl, yeni umutlar</p>
+      <div class="year" aria-label="2027">
+        <span>20</span>
+        <span>2</span>
+        <span class="digit-window">
+            <span class="digit-strip">
+                <span>6</span>
+                <span>7</span>
+            </span>
+        </span>
+      </div>
+      <p class="intro-caption">Biraz sihir başlasın…</p>
+    </section>
+
+    <section class="greeting" id="greeting">
+      <p class="eyebrow">✦ 2027 ✦</p>
+      <h1>Yeni yılın<br><em>kutlu olsun!</em></h1>
+      <p class="subheading">Dilerim bu yıl sana güzellikler getirsin.</p>
+    </section>
+
+    <section class="gift-area" aria-label="Yeni yıl hediyeleri">
+      <p class="gift-hint">Bir hediyeye dokun ✨</p>
+      <div class="gifts">
+        <button class="gift gift-one" data-message="0" aria-label="Birinci hediyeyi aç"><span>🎁</span></button>
+        <button class="gift gift-two" data-message="1" aria-label="İkinci hediyeyi aç"><span>🎁</span></button>
+        <button class="gift gift-three" data-message="2" aria-label="Üçüncü hediyeyi aç"><span>🎁</span></button>
+      </div>
+    </section>
+
+    <footer>
+      <button id="snow-trigger" type="button">
+        Biraz kar, biraz ışık, bolca mutluluk. <span>♥</span>
+      </button>
+    </footer>
+  </main>
+
+  <dialog id="message-dialog" class="message-dialog">
+    <button class="close" id="close-dialog" aria-label="Kapat">×</button>
+    <div class="message-star">✦</div>
+    <p class="message-label">Sana küçük bir yeni yıl dileği</p>
+    <h2 id="message-title">Mutlu yıllar!</h2>
+    <p id="message-text"></p>
+    <button class="again" id="another-message">Bir dilek daha 🎄</button>
+  </dialog>
+</body>
+</html>
