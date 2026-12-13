@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="tr">
 <head>
@@ -6,29 +7,52 @@
   <meta name="theme-color" content="#071321">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Yeni Yılın Kutlu Olsun ✨</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <main class="scene" aria-label="Karlı ormanda yılbaşı ağacı">
-    <img class="scene-image" src="assets/christmas-scene.png" alt="Karlarla kaplı, ışıkları yanan yılbaşı ağacı ve hediyeler">
+
+    <video
+      class="scene-video active"
+      id="sceneVideoA"
+      muted
+      playsinline
+      preload="auto"
+    >
+      <source src="assets/christmas-scene.mp4" type="video/mp4">
+    </video>
+
+    <video
+      class="scene-video"
+      id="sceneVideoB"
+      muted
+      playsinline
+      preload="auto"
+    >
+      <source src="assets/christmas-scene.mp4" type="video/mp4">
+    </video>
+
     <div class="vignette" aria-hidden="true"></div>
+    <div class="tree-effects" aria-hidden="true"></div>
     <canvas id="snow" aria-hidden="true"></canvas>
 
     <section class="intro" id="intro" aria-label="2027'ye geçiş">
       <p class="intro-kicker">Yeni bir yıl, yeni umutlar</p>
+
       <div class="year" aria-label="2027">
         <span>20</span>
         <span>2</span>
         <span class="digit-window">
-            <span class="digit-strip">
-                <span>6</span>
-                <span>7</span>
-            </span>
+          <span class="digit-strip">
+            <span>6</span>
+            <span>7</span>
+          </span>
         </span>
       </div>
+
       <p class="intro-caption">Yeni bir hikaye başlıyor…</p>
     </section>
 
@@ -40,10 +64,19 @@
 
     <section class="gift-area" aria-label="Yeni yıl hediyeleri">
       <p class="gift-hint">Bir hediyeye dokun ✨</p>
+
       <div class="gifts">
-        <button class="gift gift-one" data-message="0" aria-label="Birinci hediyeyi aç"><span>🎁</span></button>
-        <button class="gift gift-two" data-message="1" aria-label="İkinci hediyeyi aç"><span>🎁</span></button>
-        <button class="gift gift-three" data-message="2" aria-label="Üçüncü hediyeyi aç"><span>🎁</span></button>
+        <button class="gift gift-one" data-message="0" aria-label="Birinci hediyeyi aç">
+          <span>🎁</span>
+        </button>
+
+        <button class="gift gift-two" data-message="1" aria-label="İkinci hediyeyi aç">
+          <span>🎁</span>
+        </button>
+
+        <button class="gift gift-three" data-message="2" aria-label="Üçüncü hediyeyi aç">
+          <span>🎁</span>
+        </button>
       </div>
     </section>
 

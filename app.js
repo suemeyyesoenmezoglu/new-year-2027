@@ -82,6 +82,46 @@
     {
       title: "Dileklerin gerçek olsun! ⭐",
       text: "Saatler gece yarısını gösterdiğinde tuttuğun dileklerin birer birer gerçekleşsin. Yeni yıl sana kalbinden geçen en güzel şeyleri getirsin."
+    },
+    {
+      title: "Güzel tesadüflere! 🍀",
+      text: "Hiç beklemediğin bir anda karşına çıkan güzellikler, hayatının en sevdiğin anılarına dönüşsün."
+    },
+    {
+      title: "Kendine inan! ✨",
+      text: "Bazen zor olsa da kendi gücünü unutma. Attığın her küçük adım seni hayallerine biraz daha yaklaştırsın."
+    },
+    {
+      title: "Kalbin hep hafif olsun! 🕊️",
+      text: "Üzerine yük olan düşüncelerin azaldığı, içinin ferahladığı ve huzurun sana eşlik ettiği bir yıl olsun."
+    },
+    {
+      title: "Sevgiyle dolu bir yıl! ❤️",
+      text: "Sevildiğini hissettiğin, sevgini özgürce gösterebildiğin ve kalbinin güzelliklerle karşılaştığı bir yıl geçir."
+    },
+    {
+      title: "Cesur başlangıçlara! 🌅",
+      text: "Yeni başlangıçlardan korkma. Belki de hayatının en güzel hikâyesi henüz atmadığın bir adımla başlayacak."
+    },
+    {
+      title: "Küçük anların büyüsü! ☕",
+      text: "Bir fincan kahvenin, güzel bir şarkının ve içten bir gülümsemenin sana kocaman mutluluklar verdiği günlerin olsun."
+    },
+    {
+      title: "Başarı seninle olsun! 🌟",
+      text: "Çabaladığın her konuda yolunun açıldığı, öğrendiklerinin karşılığını aldığın ve başarılarını gururla kutladığın bir yıl olsun."
+    },
+    {
+      title: "Dünyan güzelleşsin! 🌍",
+      text: "Yeni yerler, yeni insanlar ve hiç unutmayacağın deneyimlerle hayatına birbirinden güzel renkler kat."
+    },
+    {
+      title: "Umut hep yanında! 💫",
+      text: "En karanlık günlerde bile içindeki ışığı kaybetme. Her gecenin ardından yeni bir sabah doğar."
+    },
+    {
+      title: "En güzel günlere! 🎀",
+      text: "Bu yıl dönüp baktığında iyi ki yaşamışım diyeceğin, kalbinde sıcacık bir yer edinecek anılarla dolsun."
     }
   ];
 
@@ -122,22 +162,87 @@
   });
 
   document.getElementById("another-message").addEventListener("click", () => {
+    dialog.close();
     openRandomMessage();
   });
 
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) {
+      dialog.close();
+    }
   });
 
   // Kar animasyonu
   const canvas = document.getElementById("snow");
   const ctx = canvas.getContext("2d");
-  let width = 0, height = 0, flakes = [];
+
+  let width = 0;
+  let height = 0;
+  let flakes = [];
   let snowBoostUntil = 0;
 
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
+
+  // Ağaç yıldızının ışık efektini görsele göre konumlandırma
+  const sceneVideoA = document.getElementById("sceneVideoA");
+const sceneVideoB = document.getElementById("sceneVideoB");
+const treeEffects = document.querySelector(".tree-effects");
+
+function positionStarGlow(video) {
+  if (!video.videoWidth || !video.videoHeight) return;
+
+  const scene = document.querySelector(".scene");
+  const rect = scene.getBoundingClientRect();
+
+  const scale = Math.max(
+    rect.width / video.videoWidth,
+    rect.height / video.videoHeight
+  );
+
+  const renderedWidth = video.videoWidth * scale;
+  const renderedHeight = video.videoHeight * scale;
+
+  const objectPosition = getComputedStyle(video)
+    .objectPosition
+    .split(" ");
+
+  const positionX = parseFloat(objectPosition[0]) / 100 || 0.5;
+  const positionY = parseFloat(objectPosition[1]) / 100 || 0.5;
+
+  const offsetX = (rect.width - renderedWidth) * positionX;
+  const offsetY = (rect.height - renderedHeight) * positionY;
+
+  const starX = 0.286;
+  const starY = 0.134;
+
+  treeEffects.style.setProperty(
+    "--star-x",
+    `${offsetX + renderedWidth * starX}px`
+  );
+
+  treeEffects.style.setProperty(
+    "--star-y",
+    `${offsetY + renderedHeight * starY}px`
+  );
+}
+
+sceneVideoA.addEventListener("loadedmetadata", () => {
+  positionStarGlow(sceneVideoA);
+});
+
+sceneVideoB.addEventListener("loadedmetadata", () => {
+  positionStarGlow(sceneVideoB);
+});
+
+window.addEventListener("resize", () => {
+  positionStarGlow(
+    sceneVideoA.classList.contains("active")
+      ? sceneVideoA
+      : sceneVideoB
+  );
+});
 
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -183,6 +288,7 @@
 
     flakes.forEach((f) => {
       const extraSnow = performance.now() < snowBoostUntil;
+
       f.y += f.speed * (extraSnow ? 1.8 : 1);
       f.x += f.drift;
 
@@ -221,3 +327,78 @@
     requestAnimationFrame(animate);
   }
 })();
+
+const videoA = document.getElementById("sceneVideoA");
+const videoB = document.getElementById("sceneVideoB");
+
+const CROSSFADE_DURATION = 0.8;
+
+let activeVideo = videoA;
+let nextVideo = videoB;
+let isTransitioning = false;
+
+async function startVideos() {
+  try {
+    await Promise.all([
+      new Promise(resolve => {
+        if (activeVideo.readyState >= 2) resolve();
+        else activeVideo.addEventListener("canplay", resolve, { once: true });
+      }),
+      new Promise(resolve => {
+        if (nextVideo.readyState >= 2) resolve();
+        else nextVideo.addEventListener("canplay", resolve, { once: true });
+      })
+    ]);
+
+    await activeVideo.play();
+  } catch (error) {
+    console.error("Video başlatılamadı:", error);
+  }
+}
+
+function transitionVideos() {
+  if (isTransitioning) return;
+
+  isTransitioning = true;
+
+  nextVideo.currentTime = 0;
+
+  nextVideo.play().then(() => {
+    nextVideo.classList.add("fading");
+    activeVideo.classList.add("fading");
+
+    nextVideo.classList.add("active");
+    activeVideo.classList.remove("active");
+
+    setTimeout(() => {
+      activeVideo.pause();
+      activeVideo.currentTime = 0;
+
+      activeVideo.classList.remove("fading");
+
+      const oldActive = activeVideo;
+      activeVideo = nextVideo;
+      nextVideo = oldActive;
+
+      isTransitioning = false;
+    }, CROSSFADE_DURATION * 1000);
+  }).catch(error => {
+    console.error("Geçiş sırasında hata:", error);
+    isTransitioning = false;
+  });
+}
+
+function checkVideoLoop() {
+  if (
+    !isTransitioning &&
+    activeVideo.duration &&
+    activeVideo.currentTime >= activeVideo.duration - CROSSFADE_DURATION
+  ) {
+    transitionVideos();
+  }
+
+  requestAnimationFrame(checkVideoLoop);
+}
+
+startVideos();
+checkVideoLoop();
