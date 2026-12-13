@@ -127,7 +127,7 @@
 
   const dialog = document.getElementById("message-dialog");
   const title = document.getElementById("message-title");
-  const text = document.getElementById("message-text");
+  const messageText = document.getElementById("message-text");
   const shownMessages = new Set();
 
   function openRandomMessage() {
@@ -146,7 +146,7 @@
     shownMessages.add(index);
 
     title.textContent = messages[index].title;
-    text.textContent = messages[index].text;
+    messageText.textContent = messages[index].text;
 
     if (typeof dialog.showModal === "function") {
       dialog.showModal();
@@ -172,6 +172,139 @@
     }
   });
 
+  // Video elementleri
+  const videoA = document.getElementById("sceneVideoA");
+  const videoB = document.getElementById("sceneVideoB");
+
+  const CROSSFADE_DURATION = 0.8;
+
+  let activeVideo = videoA;
+  let nextVideo = videoB;
+  let isTransitioning = false;
+
+  // iOS Safari için video ayarları
+  [videoA, videoB].forEach((video) => {
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.preload = "auto";
+  });
+
+  async function startVideos() {
+    try {
+      if (activeVideo.readyState < 2) {
+        await new Promise((resolve, reject) => {
+          activeVideo.addEventListener("canplay", resolve, { once: true });
+          activeVideo.addEventListener("error", reject, { once: true });
+        });
+      }
+
+      await activeVideo.play();
+    } catch (error) {
+      console.error("Video başlatılamadı:", error);
+    }
+  }
+
+  function transitionVideos() {
+    if (isTransitioning) return;
+
+    isTransitioning = true;
+
+    nextVideo.currentTime = 0;
+
+    nextVideo.play().then(() => {
+      nextVideo.classList.add("fading");
+      activeVideo.classList.add("fading");
+
+      nextVideo.classList.add("active");
+      activeVideo.classList.remove("active");
+
+      setTimeout(() => {
+        activeVideo.pause();
+        activeVideo.currentTime = 0;
+
+        activeVideo.classList.remove("fading");
+
+        const oldActive = activeVideo;
+        activeVideo = nextVideo;
+        nextVideo = oldActive;
+
+        isTransitioning = false;
+      }, CROSSFADE_DURATION * 1000);
+    }).catch(error => {
+      console.error("Geçiş sırasında hata:", error);
+      isTransitioning = false;
+    });
+  }
+
+  function checkVideoLoop() {
+    if (
+      !isTransitioning &&
+      activeVideo.duration &&
+      activeVideo.currentTime >= activeVideo.duration - CROSSFADE_DURATION
+    ) {
+      transitionVideos();
+    }
+
+    requestAnimationFrame(checkVideoLoop);
+  }
+
+  // Ağaç yıldızının ışık efektini konumlandırma
+  const treeEffects = document.querySelector(".tree-effects");
+
+  function positionStarGlow(video) {
+    if (!video.videoWidth || !video.videoHeight) return;
+
+    const scene = document.querySelector(".scene");
+    const rect = scene.getBoundingClientRect();
+
+    const scale = Math.max(
+      rect.width / video.videoWidth,
+      rect.height / video.videoHeight
+    );
+
+    const renderedWidth = video.videoWidth * scale;
+    const renderedHeight = video.videoHeight * scale;
+
+    const objectPosition = getComputedStyle(video)
+      .objectPosition
+      .split(" ");
+
+    const positionX = parseFloat(objectPosition[0]) / 100 || 0.5;
+    const positionY = parseFloat(objectPosition[1]) / 100 || 0.5;
+
+    const offsetX = (rect.width - renderedWidth) * positionX;
+    const offsetY = (rect.height - renderedHeight) * positionY;
+
+    const starX = 0.286;
+    const starY = 0.134;
+
+    treeEffects.style.setProperty(
+      "--star-x",
+      `${offsetX + renderedWidth * starX}px`
+    );
+
+    treeEffects.style.setProperty(
+      "--star-y",
+      `${offsetY + renderedHeight * starY}px`
+    );
+  }
+
+  videoA.addEventListener("loadedmetadata", () => {
+    positionStarGlow(videoA);
+  });
+
+  videoB.addEventListener("loadedmetadata", () => {
+    positionStarGlow(videoB);
+  });
+
+  window.addEventListener("resize", () => {
+    positionStarGlow(activeVideo);
+  });
+
   // Kar animasyonu
   const canvas = document.getElementById("snow");
   const ctx = canvas.getContext("2d");
@@ -184,65 +317,6 @@
   const reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
-
-  // Ağaç yıldızının ışık efektini görsele göre konumlandırma
-  const sceneVideoA = document.getElementById("sceneVideoA");
-const sceneVideoB = document.getElementById("sceneVideoB");
-const treeEffects = document.querySelector(".tree-effects");
-
-function positionStarGlow(video) {
-  if (!video.videoWidth || !video.videoHeight) return;
-
-  const scene = document.querySelector(".scene");
-  const rect = scene.getBoundingClientRect();
-
-  const scale = Math.max(
-    rect.width / video.videoWidth,
-    rect.height / video.videoHeight
-  );
-
-  const renderedWidth = video.videoWidth * scale;
-  const renderedHeight = video.videoHeight * scale;
-
-  const objectPosition = getComputedStyle(video)
-    .objectPosition
-    .split(" ");
-
-  const positionX = parseFloat(objectPosition[0]) / 100 || 0.5;
-  const positionY = parseFloat(objectPosition[1]) / 100 || 0.5;
-
-  const offsetX = (rect.width - renderedWidth) * positionX;
-  const offsetY = (rect.height - renderedHeight) * positionY;
-
-  const starX = 0.286;
-  const starY = 0.134;
-
-  treeEffects.style.setProperty(
-    "--star-x",
-    `${offsetX + renderedWidth * starX}px`
-  );
-
-  treeEffects.style.setProperty(
-    "--star-y",
-    `${offsetY + renderedHeight * starY}px`
-  );
-}
-
-sceneVideoA.addEventListener("loadedmetadata", () => {
-  positionStarGlow(sceneVideoA);
-});
-
-sceneVideoB.addEventListener("loadedmetadata", () => {
-  positionStarGlow(sceneVideoB);
-});
-
-window.addEventListener("resize", () => {
-  positionStarGlow(
-    sceneVideoA.classList.contains("active")
-      ? sceneVideoA
-      : sceneVideoB
-  );
-});
 
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -264,12 +338,13 @@ window.addEventListener("resize", () => {
       x: Math.random() * width,
       y: Math.random() * height,
       r: Math.random() * 4.5 + 1.5,
-      speed: Math.random() * 1.2 + .5,
-      drift: (Math.random() - .5) * .8,
-      alpha: Math.random() * .55 + .25
+      speed: Math.random() * 1.2 + 0.5,
+      drift: (Math.random() - 0.5) * 0.8,
+      alpha: Math.random() * 0.55 + 0.25
     }));
 
     drawStatic();
+    positionStarGlow(activeVideo);
   }
 
   function drawStatic() {
@@ -326,79 +401,8 @@ window.addEventListener("resize", () => {
   if (!reducedMotion) {
     requestAnimationFrame(animate);
   }
+
+  // Videoyu başlat ve döngüyü kontrol et
+  startVideos();
+  checkVideoLoop();
 })();
-
-const videoA = document.getElementById("sceneVideoA");
-const videoB = document.getElementById("sceneVideoB");
-
-const CROSSFADE_DURATION = 0.8;
-
-let activeVideo = videoA;
-let nextVideo = videoB;
-let isTransitioning = false;
-
-async function startVideos() {
-  try {
-    await Promise.all([
-      new Promise(resolve => {
-        if (activeVideo.readyState >= 2) resolve();
-        else activeVideo.addEventListener("canplay", resolve, { once: true });
-      }),
-      new Promise(resolve => {
-        if (nextVideo.readyState >= 2) resolve();
-        else nextVideo.addEventListener("canplay", resolve, { once: true });
-      })
-    ]);
-
-    await activeVideo.play();
-  } catch (error) {
-    console.error("Video başlatılamadı:", error);
-  }
-}
-
-function transitionVideos() {
-  if (isTransitioning) return;
-
-  isTransitioning = true;
-
-  nextVideo.currentTime = 0;
-
-  nextVideo.play().then(() => {
-    nextVideo.classList.add("fading");
-    activeVideo.classList.add("fading");
-
-    nextVideo.classList.add("active");
-    activeVideo.classList.remove("active");
-
-    setTimeout(() => {
-      activeVideo.pause();
-      activeVideo.currentTime = 0;
-
-      activeVideo.classList.remove("fading");
-
-      const oldActive = activeVideo;
-      activeVideo = nextVideo;
-      nextVideo = oldActive;
-
-      isTransitioning = false;
-    }, CROSSFADE_DURATION * 1000);
-  }).catch(error => {
-    console.error("Geçiş sırasında hata:", error);
-    isTransitioning = false;
-  });
-}
-
-function checkVideoLoop() {
-  if (
-    !isTransitioning &&
-    activeVideo.duration &&
-    activeVideo.currentTime >= activeVideo.duration - CROSSFADE_DURATION
-  ) {
-    transitionVideos();
-  }
-
-  requestAnimationFrame(checkVideoLoop);
-}
-
-startVideos();
-checkVideoLoop();
